@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Priexo Complete Cleaner — All-in-One Disk, RAM &amp; Uninstaller Suite</title>
+  <meta name="description" content="Priexo Complete Cleaner: open-source Rust + Tauri Windows suite uniting All-in-One C Disk Cleanup, Disk Optimizer, RAM Cleaner, and Deep Uninstaller engines." />
+  <link rel="icon" href="app-icon-256.png" type="image/png" sizes="256x256" />
+  <style>
+    /* Matched to Priexo Cleaner tokens.css & shell.css (Obsidian Glass / Iridescent Liquid Glass) */
+    :root {
+      --font-sans: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace;
+
+      --spectrum-1: #8b7bff;
+      --spectrum-2: #6a8cff;
+      --spectrum-3: #46a8ff;
+      --spectrum-4: #2fcbe6;
+      --spectrum-5: #2ed3a9;
+      --spectrum-6: #7ad66a;
+      --spectrum-7: #f2c14e;
+      --spectrum-8: #ff7f8f;
+      --gradient-iridescent: linear-gradient(135deg, #56d7f2 0%, #867dff 34%, #ea77cf 68%, #f8bf76 100%);
+      --gradient-priexo: linear-gradient(90deg, #4fd2f2 0%, #7d86ff 28%, #c084fc 52%, #f472b6 76%, #fbbf77 100%);
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+    }
+
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #07080b;
+      --bg-ambient:
+        radial-gradient(62% 58% at 4% 4%, rgb(124 120 255 / 0.36) 0%, transparent 72%),
+        radial-gradient(58% 55% at 96% 8%, rgb(248 191 118 / 0.14) 0%, transparent 72%),
+        radial-gradient(52% 48% at 6% 96%, rgb(86 215 242 / 0.24) 0%, transparent 72%),
+        radial-gradient(56% 52% at 94% 94%, rgb(234 119 207 / 0.22) 0%, transparent 72%);
+      --surface-base: #0d0e13;
+      --surface-raised: #14151c;
+      --glass-tint: rgb(20 22 34 / 0.62);
+      --glass-tint-strong: rgb(22 24 38 / 0.80);
+      --glass-sheen: linear-gradient(155deg, rgb(255 255 255 / 0.13) 0%, rgb(156 218 255 / 0.05) 46%, rgb(255 162 224 / 0.05) 100%);
+      --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(136 168 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.09);
+      --glass-shadow: 0 2px 4px rgb(0 0 0 / 0.3), 0 18px 48px -12px rgb(6 8 24 / 0.64);
+      --text-primary: #eceef4;
+      --text-secondary: #a3a7b5;
+      --text-tertiary: #888da1;
+      --border-subtle: rgb(255 255 255 / 0.08);
+      --border-default: rgb(255 255 255 / 0.12);
+      --control-bg: rgb(255 255 255 / 0.06);
+      --track-bg: rgb(255 255 255 / 0.08);
+      --accent: #8e8cff;
+      --accent-rgb: 124 120 255;
+      --accent-solid: #6461f2;
+      --accent-2: #5fb4ff;
+      --gradient-accent: linear-gradient(115deg, #4fd2f2 0%, #6461f2 52%, #e872c8 100%);
+      --success: #3dd68c;
+      --warning: #f5b544;
+      --info: #5cc8f0;
+      --code-bg: #0d0e13;
+      --code-fg: #eceef4;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #f6effb;
+      --bg-ambient:
+        radial-gradient(62% 58% at 4% 4%, rgb(216 184 255 / 0.88) 0%, transparent 72%),
+        radial-gradient(64% 60% at 96% 8%, rgb(255 220 182 / 0.88) 0%, transparent 74%),
+        radial-gradient(52% 48% at 52% 28%, rgb(252 214 240 / 0.68) 0%, transparent 70%),
+        radial-gradient(64% 60% at 6% 94%, rgb(154 236 252 / 0.90) 0%, transparent 72%),
+        radial-gradient(60% 56% at 94% 92%, rgb(250 186 226 / 0.84) 0%, transparent 72%),
+        linear-gradient(145deg, #f8eefa 0%, #ecf6fe 48%, #fff3e6 100%);
+      --surface-base: rgb(255 255 255 / 0.56);
+      --surface-raised: rgb(255 255 255 / 0.72);
+      --glass-tint: rgb(255 255 255 / 0.56);
+      --glass-tint-strong: rgb(255 255 255 / 0.76);
+      --glass-sheen: linear-gradient(155deg, rgb(255 255 255 / 0.80) 0%, rgb(244 250 255 / 0.52) 52%, rgb(255 242 252 / 0.64) 100%);
+      --glass-highlight: inset 0 1.5px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(176 160 224 / 0.18), inset 0 0 0 1px rgb(255 255 255 / 0.72);
+      --glass-shadow: 0 2px 6px rgb(88 76 144 / 0.08), 0 16px 42px -12px rgb(92 80 156 / 0.18);
+      --text-primary: #171928;
+      --text-secondary: #434861;
+      --text-tertiary: #606680;
+      --border-subtle: rgb(255 255 255 / 0.68);
+      --border-default: rgb(92 86 168 / 0.16);
+      --control-bg: rgb(255 255 255 / 0.62);
+      --track-bg: rgb(110 104 190 / 0.14);
+      --accent: #5b52e8;
+      --accent-rgb: 108 98 242;
+      --accent-solid: #685df5;
+      --accent-2: #3cc6ee;
+      --gradient-accent: linear-gradient(115deg, #3ac8f2 0%, #6d61f6 48%, #e474cc 100%);
+      --success: #0d9468;
+      --warning: #b86a00;
+      --info: #0c88ba;
+      --code-bg: #14151c;
+      --code-fg: #eceef4;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-ambient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--control-bg);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      background: var(--glass-tint-strong);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 680; font-size: 1.04rem; letter-spacing: -0.02em; }
+
+    /* Exact .brand-tile from priexo-cleaner/src/styles/shell.css */
+    .brand-tile {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgb(126 226 250 / 0.44) 0%, rgb(172 152 255 / 0.36) 46%, rgb(246 164 218 / 0.42) 82%, rgb(252 212 162 / 0.40) 100%);
+      box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.88), inset 0 -1px 0 rgb(175 155 235 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.65), 0 4px 12px -4px rgb(120 98 205 / 0.28);
+    }
+    [data-theme="dark"] .brand-tile {
+      background: linear-gradient(145deg, rgb(70 198 242 / 0.28) 0%, rgb(132 114 255 / 0.30) 52%, rgb(235 124 205 / 0.28) 100%);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 4px 12px rgb(0 0 0 / 0.4);
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgb(61 214 140 / 0.14);
+      color: var(--success);
+      border: 1px solid rgb(61 214 140 / 0.34);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.92rem; color: var(--text-secondary); }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 0.91rem;
+      border: 1px solid var(--border-default);
+      background: var(--control-bg);
+      color: var(--text-primary);
+      cursor: pointer;
+      box-shadow: var(--glass-highlight);
+      transition: transform 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgb(var(--accent-rgb) / 0.55); }
+    .btn-primary {
+      background: var(--gradient-accent);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.35), 0 10px 26px -4px rgb(var(--accent-rgb) / 0.52);
+    }
+    .btn-primary:hover { filter: brightness(1.07); }
+    .icon-btn { padding: 8px 13px; font-size: 0.85rem; }
+
+    .deck-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-tint);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+    }
+
+    .slide-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .slide-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+    .slide-pill.active, .slide-pill:hover {
+      color: var(--text-primary);
+      background: rgb(var(--accent-rgb) / 0.16);
+      border-color: rgb(var(--accent-rgb) / 0.36);
+    }
+    .deck-controls { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text-secondary); }
+
+    section.slide { padding: 44px 0; }
+
+    .hero { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 34px; align-items: center; padding: 28px 0 22px; }
+    .hero-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .hero-app-icon { width: 68px; height: 68px; border-radius: 17px; box-shadow: var(--glass-shadow); flex: none; }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgb(var(--accent-rgb) / 0.14);
+      border: 1px solid rgb(var(--accent-rgb) / 0.34);
+    }
+
+    h1 { margin: 0 0 16px; font-size: clamp(2.15rem, 4.3vw, 3.45rem); line-height: 1.08; letter-spacing: -0.028em; font-weight: 680; }
+    .priexo-text { background: var(--gradient-priexo); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: 1.08rem; color: var(--text-secondary); max-width: 60ch; margin: 0 0 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .meta-strip { display: flex; flex-wrap: wrap; gap: 18px; font-size: 0.86rem; color: var(--text-secondary); }
+
+    .glass-card {
+      background: var(--glass-sheen), var(--glass-tint);
+      backdrop-filter: blur(28px) saturate(170%);
+      -webkit-backdrop-filter: blur(28px) saturate(170%);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+    }
+
+    .section-head { margin-bottom: 24px; }
+    .section-head h2 { margin: 6px 0 8px; font-size: clamp(1.6rem, 3vw, 2.3rem); letter-spacing: -0.022em; font-weight: 680; }
+    .section-head p { margin: 0; color: var(--text-secondary); max-width: 68ch; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+
+    .feature-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    /* Interactive Engine Explorer */
+    .engine-tabs { display: grid; gap: 10px; }
+    .engine-tab {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--control-bg);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+    }
+    .engine-tab.active {
+      border-color: rgb(var(--accent-rgb) / 0.52);
+      background: rgb(var(--accent-rgb) / 0.16);
+    }
+    .engine-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: var(--gradient-iridescent);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
+    }
+
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .tag {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--control-bg);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    /* Interactive Optimizer / RAM Simulator */
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .preset-btn.active {
+      background: rgb(var(--accent-rgb) / 0.22);
+      border-color: rgb(var(--accent-rgb) / 0.55);
+    }
+    .meter-track {
+      height: 14px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.28s ease; }
+
+    .code-block {
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-default);
+      padding: 32px 0 54px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#slide-1">
+        <span class="brand-tile" aria-hidden="true">
+          <!-- Exact sweeping-brush LogoMark SVG from priexo-cleaner/src/components/LogoMark.tsx -->
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="navH" x1="49" y1="11" x2="34" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#ffffff" stop-opacity="0.96"/>
+                <stop offset="0.5" stop-color="#c4b5fd" stop-opacity="0.92"/>
+                <stop offset="1" stop-color="#67e8f9" stop-opacity="0.88"/>
+              </linearGradient>
+              <linearGradient id="navC" x1="25" y1="22" x2="38" y2="35" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#42e3c8"/>
+                <stop offset="0.5" stop-color="#729bff"/>
+                <stop offset="1" stop-color="#eb72cf"/>
+              </linearGradient>
+              <linearGradient id="navB" x1="12" y1="30" x2="38" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#67e8f9" stop-opacity="0.72"/>
+                <stop offset="0.45" stop-color="#a78bfa" stop-opacity="0.56"/>
+                <stop offset="0.82" stop-color="#f472b6" stop-opacity="0.52"/>
+                <stop offset="1" stop-color="#fdba74" stop-opacity="0.62"/>
+              </linearGradient>
+              <linearGradient id="navT" x1="28" y1="53" x2="54" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#38bdf8"/>
+                <stop offset="0.55" stop-color="#a855f7"/>
+                <stop offset="1" stop-color="#f472b6"/>
+              </linearGradient>
+            </defs>
+            <path d="M 48 12 L 34.5 25.5" stroke="url(#navH)" stroke-width="5.4" stroke-linecap="round"/>
+            <path d="M 23.8 24 C 19.2 28.4 14.5 31.6 11.8 34.8 C 11.1 35.6 11.2 36.7 12.1 37.4 C 16.8 41 21.8 46 25.4 50.6 C 26.1 51.4 27.3 51.5 28.1 50.8 C 31.3 47.9 34.5 42.8 37.2 37.2 Z" fill="url(#navB)" stroke="#ffffff" stroke-opacity="0.95" stroke-width="1.8"/>
+            <path d="M 25.5 22.5 L 37.5 34.5" stroke="url(#navC)" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M 31.5 52.8 C 39.2 54.0 47.6 50.6 53.5 44.2" stroke="url(#navT)" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M 18 10 Q 18 16.8 24.8 16.8 Q 18 16.8 18 23.6 Q 18 16.8 11.2 16.8 Q 18 16.8 18 10 Z" fill="#38bdf8"/>
+            <path d="M 50.5 23.5 Q 50.5 28.2 55.2 28.2 Q 50.5 28.2 50.5 32.9 Q 50.5 28.2 45.8 28.2 Q 50.5 28.2 50.5 23.5 Z" fill="#f472b6"/>
+            <circle cx="49" cy="39" r="2.2" fill="#f59e0b"/>
+          </svg>
+        </span>
+        <span>Priexo Complete Cleaner</span>
+        <span class="brand-badge">MIT Open Source</span>
+      </a>
+      <nav class="nav-links" aria-label="Presentation sections">
+        <a href="#slide-2">4 Core Engines</a>
+        <a href="#slide-3">Optimizer &amp; RAM</a>
+        <a href="#slide-4">Safety Architecture</a>
+        <a href="#slide-5">Download</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn icon-btn" id="themeToggle" type="button" title="Toggle Obsidian Dark / Iridescent Light theme">Theme</button>
+        <a class="btn" href="https://github.com/VSBUGATHA/priexo-complete-cleaner" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn btn-primary" href="https://github.com/VSBUGATHA/priexo-complete-cleaner/releases/latest" target="_blank" rel="noopener">Download v1.0.0</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="deck-bar" aria-label="Presentation slide controls">
+      <div class="slide-pills">
+        <button class="slide-pill active" data-target="slide-1" type="button">1 · Overview</button>
+        <button class="slide-pill" data-target="slide-2" type="button">2 · Four Native Engines</button>
+        <button class="slide-pill" data-target="slide-3" type="button">3 · Optimizer &amp; RAM Suite</button>
+        <button class="slide-pill" data-target="slide-4" type="button">4 · Safety Guards</button>
+        <button class="slide-pill" data-target="slide-5" type="button">5 · Open-Source Release</button>
+      </div>
+      <div class="deck-controls">
+        <span id="slideCounter">Slide 1 / 5</span>
+        <button class="btn icon-btn" id="prevSlide" type="button">← Prev</button>
+        <button class="btn icon-btn" id="nextSlide" type="button">Next →</button>
+      </div>
+    </div>
+
+    <!-- Slide 1: Hero -->
+    <section class="slide" id="slide-1">
+      <div class="hero">
+        <div>
+          <div class="hero-head">
+            <img class="hero-app-icon" src="app-icon-256.png" alt="Priexo Complete Cleaner icon" />
+            <div class="kicker">Open-Source Windows Suite · v1.0.0</div>
+          </div>
+          <h1>All-in-One Windows Cleaner.<br><span class="priexo-text">Four Pro-Grade Engines.</span></h1>
+          <p class="lead">
+            <strong>Priexo Complete Cleaner</strong> (<code>Priexo Cleaner_1.0.0_x64-setup.exe</code>) unites an
+            <strong>All-in-One C Disk Cleaner</strong>, <strong>Disk Cleaner &amp; Optimizer</strong>,
+            <strong>RAM / Memory Cleaner</strong>, and <strong>Uninstaller &amp; Software Health</strong> engine—built in
+            native Rust + Win32 inside an Iridescent Liquid Glass desktop shell.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/VSBUGATHA/priexo-complete-cleaner/releases/latest" target="_blank" rel="noopener">⬇ Download Windows Setup (v1.0.0)</a>
+            <a class="btn" href="https://github.com/VSBUGATHA/priexo-complete-cleaner" target="_blank" rel="noopener">Explore Source on GitHub</a>
+          </div>
+          <div class="meta-strip">
+            <span>✔ MIT Open Source</span>
+            <span>✔ Native Rust + Win32 APIs</span>
+            <span>✔ Zero Telemetry · Zero Ads</span>
+          </div>
+        </div>
+
+        <!-- Module Showcase Grid -->
+        <div class="glass-card">
+          <div class="feature-badge" style="color: var(--spectrum-4);"><span class="dot" style="background: var(--spectrum-4);"></span> Unified Maintenance Suite</div>
+          <div class="grid-2" style="gap: 14px;">
+            <div style="padding:14px; border-radius:12px; background:var(--control-bg); border:1px solid var(--border-subtle);">
+              <strong style="color:var(--spectrum-4);">C Disk Cleanup</strong>
+              <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:4px;">5 Specified + 15 Rarely Used System Categories (KingShiper-derived)</div>
+            </div>
+            <div style="padding:14px; border-radius:12px; background:var(--control-bg); border:1px solid var(--border-subtle);">
+              <strong style="color:var(--spectrum-1);">DiskMax Optimizer</strong>
+              <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:4px;">13 User Clutter, 5 Browsers, SQLite VACUUM &amp; TRIM/Defrag</div>
+            </div>
+            <div style="padding:14px; border-radius:12px; background:var(--control-bg); border:1px solid var(--border-subtle);">
+              <strong style="color:var(--spectrum-8);">RAM MemClean</strong>
+              <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:4px;">Working-Set Trim, System Cache &amp; Standby Flush</div>
+            </div>
+            <div style="padding:14px; border-radius:12px; background:var(--control-bg); border:1px solid var(--border-subtle);">
+              <strong style="color:var(--spectrum-7);">Deep Uninstaller</strong>
+              <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:4px;">Win32 + Appx, Force Remove, Powerful Scan &amp; Health Check</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Interactive 4-Engine Explorer -->
+    <section class="slide" id="slide-2">
+      <div class="section-head">
+        <div class="feature-badge" style="color: var(--spectrum-1);"><span class="dot" style="background: var(--spectrum-1);"></span> Prominent Professional-Grade Engines</div>
+        <h2>Explore Each Native Rust &amp; Win32 Subsystem</h2>
+        <p>Select a module below to inspect the exact algorithms, Windows APIs, and capabilities implemented in <code>src-tauri/src/</code>.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="engine-tabs" id="engineTabs">
+          <button class="engine-tab active" data-engine="cleaner" type="button">
+            <span class="engine-icon-box">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M5.2 18.2 8 8.4A2.5 2.5 0 0 1 10.4 6.6h11.2a2.5 2.5 0 0 1 2.4 1.8l2.8 9.8H5.2Z" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="1.3"/><rect x="4" y="17.2" width="24" height="8.6" rx="3" fill="rgba(255,255,255,0.45)" stroke="#fff" stroke-width="1.3"/></svg>
+            </span>
+            <div><strong>1. All-in-One C Disk Cleanup</strong><div style="font-size:0.84rem;color:var(--text-secondary)">KingShiper-derived · <code>cleaner.rs</code></div></div>
+          </button>
+          <button class="engine-tab" data-engine="diskmax" type="button">
+            <span class="engine-icon-box">
+              <svg width="24" height="24" viewBox="0 0 48 48" fill="none"><path d="M24 5L42 15L24 25L6 15L24 5Z" fill="rgba(255,255,255,0.35)" stroke="#fff" stroke-width="1.4"/><path d="M6 15L24 25V44L6 34V15Z" fill="rgba(255,255,255,0.22)" stroke="#fff" stroke-width="1.4"/><path d="M42 15L24 25V44L42 34V15Z" fill="rgba(255,255,255,0.28)" stroke="#fff" stroke-width="1.4"/></svg>
+            </span>
+            <div><strong>2. Disk Cleaner &amp; Optimizer</strong><div style="font-size:0.84rem;color:var(--text-secondary)">DiskMax v7.33-derived · <code>diskmax.rs</code></div></div>
+          </button>
+          <button class="engine-tab" data-engine="memclean" type="button">
+            <span class="engine-icon-box">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect x="6.5" y="4" width="19" height="24" rx="3.4" fill="rgba(255,255,255,0.32)" stroke="#fff" stroke-width="1.3"/><rect x="8.8" y="6.8" width="14.4" height="8.2" rx="2" fill="rgba(255,255,255,0.3)"/><rect x="8.8" y="17" width="14.4" height="8.2" rx="2" fill="rgba(255,255,255,0.3)"/></svg>
+            </span>
+            <div><strong>3. RAM / Memory Cleaner</strong><div style="font-size:0.84rem;color:var(--text-secondary)">MemClean-derived · <code>memclean.rs</code></div></div>
+          </button>
+          <button class="engine-tab" data-engine="uninstall" type="button">
+            <span class="engine-icon-box">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 7l.85 11.4A2.1 2.1 0 0 0 8.94 20.4h6.12a2.1 2.1 0 0 0 2.09-2L18 7H6Z" fill="rgba(255,255,255,0.32)" stroke="#fff" stroke-width="1.3"/><rect x="4" y="5.6" width="16" height="2.4" rx="1.2" fill="rgba(255,255,255,0.45)" stroke="#fff" stroke-width="1.1"/></svg>
+            </span>
+            <div><strong>4. Uninstaller &amp; Software Health</strong><div style="font-size:0.84rem;color:var(--text-secondary)">IObit Uninstaller-inspired · <code>uninstall.rs</code></div></div>
+          </button>
+        </div>
+
+        <div class="glass-card" id="engineDetail">
+          <div class="feature-badge" style="color: var(--spectrum-4);" id="engBadge">ALL-IN-ONE C DISK CLEANUP · cleaner.rs</div>
+          <h3 style="margin-top:0;" id="engTitle">KingShiper-Derived 20-Category System Scanner</h3>
+          <p style="color:var(--text-secondary);" id="engSummary">
+            Uses native Win32 FileDispositionInfo, token privileges, and Recycle Bin shell APIs to scan and clean 5 Specified Program targets and 15 Rarely Used Windows areas with full file-level preview.
+          </p>
+          <div class="pill-list" id="engPills">
+            <span class="tag">Temp Files</span>
+            <span class="tag">MS Apps</span>
+            <span class="tag">Log &amp; System Cache</span>
+            <span class="tag">Recycle Bin</span>
+            <span class="tag">Windows.old &amp; Windows.~BT</span>
+            <span class="tag">WinSxS &amp; Update Cache</span>
+            <span class="tag">Thumbnail &amp; Defender Data</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Interactive Optimizer Presets & RAM Simulation -->
+    <section class="slide" id="slide-3">
+      <div class="section-head">
+        <div class="feature-badge" style="color: var(--spectrum-8);"><span class="dot" style="background: var(--spectrum-8);"></span> Interactive Workflow Preview</div>
+        <h2>DiskMax Cleanup Presets &amp; Live RAM Trim</h2>
+        <p>Preview DiskMax v7.33 cleanup passes (<code>Quick</code>, <code>Detailed</code>, <code>Complete</code>) and MemClean working-set trimming.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="glass-card">
+          <h3 style="margin-top:0;">Disk Cleaner &amp; Optimizer Presets</h3>
+          <div class="preset-row">
+            <button class="btn icon-btn preset-btn active" data-preset="quick" type="button">Quick Pass</button>
+            <button class="btn icon-btn preset-btn" data-preset="detailed" type="button">Detailed Pass</button>
+            <button class="btn icon-btn preset-btn" data-preset="complete" type="button">Complete + Optimize</button>
+          </div>
+          <p id="presetDesc" style="color:var(--text-secondary); font-size:0.92rem;">
+            Quick Pass: Cleans active user temp folders, browser caches, SQLite database VACUUM, and Recycle Bin without disturbing recent history.
+          </p>
+          <div class="pill-list" id="presetTags">
+            <span class="tag">User Temp</span>
+            <span class="tag">5 Browser Caches</span>
+            <span class="tag">SQLite VACUUM</span>
+            <span class="tag">Recycle Bin</span>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+            <h3 style="margin:0;">RAM Cleaner (MemClean)</h3>
+            <button class="btn btn-primary icon-btn" id="trimRamBtn" type="button">Run Working-Set Trim</button>
+          </div>
+          <div style="margin-top:16px; display:flex; justify-content:space-between; font-size:0.92rem;">
+            <span>Physical RAM Usage</span>
+            <strong id="ramStat">11.4 GB / 16.0 GB (71%)</strong>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="ramBar" style="width:71%; background:var(--gradient-priexo);"></div></div>
+          <p id="ramNote" style="color:var(--text-secondary); font-size:0.86rem; margin:0;">
+            Calls <code>K32EmptyWorkingSet</code> + <code>SetSystemFileCacheSize(-1, -1, 0)</code> + <code>NtSetSystemInformation</code> standby flush.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Safety Guards -->
+    <section class="slide" id="slide-4">
+      <div class="section-head">
+        <div class="feature-badge" style="color: var(--success);"><span class="dot" style="background: var(--success);"></span> Strict Protection · safety.rs</div>
+        <h2>Engineered With OS &amp; Personal-Folder Guardrails</h2>
+        <p>Every filesystem cleanup request passes through <code>is_protected_path()</code> before touching a single file.</p>
+      </div>
+      <div class="grid-4">
+        <div class="glass-card"><h3 style="margin-top:0;">Windows Core Guard</h3><p style="color:var(--text-secondary); font-size:0.9rem;">Blocks raw deletion in System32, SysWOW64, registry hives, and boot paths, allowing only audited log/cache subpaths.</p></div>
+        <div class="glass-card"><h3 style="margin-top:0;">Personal Data Guard</h3><p style="color:var(--text-secondary); font-size:0.9rem;">Protects active <code>USERPROFILE</code> documents, desktop, and personal media directories from cleanup sweeps.</p></div>
+        <div class="glass-card"><h3 style="margin-top:0;">Process Safety Guard</h3><p style="color:var(--text-secondary); font-size:0.9rem;">Checks running processes before Force Remove uninstallation and guards shared vendor directories.</p></div>
+        <div class="glass-card"><h3 style="margin-top:0;">Zero Telemetry</h3><p style="color:var(--text-secondary); font-size:0.9rem;">100% local execution with no accounts, no network telemetry, and full MIT open-source inspection.</p></div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Download -->
+    <section class="slide" id="slide-5">
+      <div class="glass-card">
+        <div class="grid-2" style="align-items: center;">
+          <div>
+            <div class="feature-badge" style="color: var(--success);"><span class="dot" style="background: var(--success);"></span> MIT Open Source · v1.0.0</div>
+            <h2 style="margin: 0 0 12px;">Get Priexo Complete Cleaner</h2>
+            <p style="color: var(--text-secondary); margin: 0 0 18px;">
+              Download the Windows x64 NSIS setup or inspect the complete Rust + Tauri 2 + React 19 source code on GitHub.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://github.com/VSBUGATHA/priexo-complete-cleaner/releases/latest" target="_blank" rel="noopener">⬇ Download v1.0.0 Setup (.exe)</a>
+              <a class="btn" href="https://github.com/VSBUGATHA/priexo-complete-cleaner" target="_blank" rel="noopener">View Repository on GitHub</a>
+            </div>
+          </div>
+          <div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px;">Verify Windows x64 Installer SHA-256:</div>
+            <div class="code-block">File: Priexo Cleaner_1.0.0_x64-setup.exe
+Size: 3,400,645 bytes (3.24 MB)
+SHA256: 04C55EEEA943756AE1E347C4137130AD492540C0FD570FF1C4CB6052AA2D2EE9
+
+PowerShell:
+Get-FileHash ".\Priexo Cleaner_1.0.0_x64-setup.exe" -Algorithm SHA256</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px;">
+      <div><strong>Priexo Complete Cleaner</strong> · Open-Source MIT License · Copyright (c) 2026 VSBUGATHA &amp; contributors.</div>
+      <div><a href="https://github.com/VSBUGATHA/priexo-complete-cleaner" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/VSBUGATHA/priexo-complete-cleaner/releases/latest" target="_blank" rel="noopener">Releases</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var html = document.documentElement;
+      document.getElementById("themeToggle").addEventListener("click", function () {
+        html.setAttribute("data-theme", html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+
+      var ids = ["slide-1", "slide-2", "slide-3", "slide-4", "slide-5"];
+      var pills = Array.from(document.querySelectorAll(".slide-pill"));
+      var counter = document.getElementById("slideCounter");
+      var currentIdx = 0;
+
+      function goTo(idx) {
+        currentIdx = Math.max(0, Math.min(ids.length - 1, idx));
+        pills.forEach(function (p, i) { p.classList.toggle("active", i === currentIdx); });
+        counter.textContent = "Slide " + (currentIdx + 1) + " / " + ids.length;
+        var el = document.getElementById(ids[currentIdx]);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      pills.forEach(function (p, i) { p.addEventListener("click", function () { goTo(i); }); });
+      document.getElementById("prevSlide").addEventListener("click", function () { goTo(currentIdx - 1); });
+      document.getElementById("nextSlide").addEventListener("click", function () { goTo(currentIdx + 1); });
+
+      var engines = {
+        cleaner: {
+          badge: "ALL-IN-ONE C DISK CLEANUP · cleaner.rs",
+          title: "KingShiper-Derived 20-Category System Scanner",
+          summary: "Uses native Win32 FileDispositionInfo, token privileges, and Recycle Bin shell APIs to scan and clean 5 Specified Program targets and 15 Rarely Used Windows areas with full file-level preview.",
+          tags: ["Temp Files", "MS Apps", "Log & System Cache", "Recycle Bin", "Windows.old & Windows.~BT", "WinSxS & Update Cache", "Thumbnail & Defender Data"]
+        },
+        diskmax: {
+          badge: "DISK CLEANER & OPTIMIZER · diskmax.rs",
+          title: "Koshy John DiskMax v7.33 Engine Replication",
+          summary: "Automates Current User & Other Users clutter sweeps, MRU registry clearing, 5 web browsers with SQLite VACUUM, per-drive Deep Scan, Windows Defrag/TRIM optimization, Event Logs, and WinSxS DISM cleanup.",
+          tags: ["13 User Clutter Tracks", "5 Browsers + SQLite VACUUM", "Deep Scan (.tmp/.log/.dmp/.old)", "Defrag & SSD TRIM", "Event Logs & WinSxS DISM"]
+        },
+        memclean: {
+          badge: "RAM / MEMORY CLEANER · memclean.rs",
+          title: "Koshy John MemClean Native Memory Trimmer",
+          summary: "Enumerates active Windows processes via Toolhelp + K32GetProcessMemoryInfo, trims working sets, elevates privileges to flush system file cache and standby memory lists, and monitors RAM, Pagefile, and Commit Charge.",
+          tags: ["K32EmptyWorkingSet", "SetSystemFileCacheSize", "NtSetSystemInformation Standby Flush", "Clear Clipboard", "Restart Windows Explorer"]
+        },
+        uninstall: {
+          badge: "UNINSTALLER & SOFTWARE HEALTH · uninstall.rs",
+          title: "IObit Uninstaller-Inspired Deep Removal Engine",
+          summary: "Scans Win32/MSI registry hives and Windows Store (Appx) packages, executes quiet/interactive uninstallers or Force Remove, cleans residual registry/folder leftovers, and fixes Software Health issues.",
+          tags: ["Programs + Force Remove", "Powerful Leftover Scan", "Broken Uninstallers", "Startup & Firewall Permissions", "Windows Apps (Appx)"]
+        }
+      };
+
+      var tabs = Array.from(document.querySelectorAll(".engine-tab"));
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          tabs.forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          var d = engines[tab.getAttribute("data-engine")];
+          document.getElementById("engBadge").textContent = d.badge;
+          document.getElementById("engTitle").textContent = d.title;
+          document.getElementById("engSummary").textContent = d.summary;
+          document.getElementById("engPills").innerHTML = d.tags.map(function (x) { return '<span class="tag">' + x + "</span>"; }).join("");
+        });
+      });
+
+      var presets = {
+        quick: {
+          desc: "Quick Pass: Cleans active user temp folders, browser caches, SQLite database VACUUM, and Recycle Bin without disturbing recent history.",
+          tags: ["User Temp", "5 Browser Caches", "SQLite VACUUM", "Recycle Bin"]
+        },
+        detailed: {
+          desc: "Detailed Pass: Adds Recent/MRU history, Other Users clutter, Windows Update & System caches, and per-drive Deep Scan (.log, .old, .tmp, .dmp).",
+          tags: ["Quick Pass +", "Other Users", "MRU Registry Tracks", "Update Cache", "Per-Drive Deep Scan"]
+        },
+        complete: {
+          desc: "Complete + Optimize: Runs full multi-user cleanup, Event Logs, WinSxS DISM component cleanup, and Windows Defrag / SSD TRIM drive optimization.",
+          tags: ["Detailed Pass +", "Event Logs", "WinSxS DISM Cleanup", "Windows Defrag / TRIM"]
+        }
+      };
+
+      var presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          presetBtns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          var p = presets[btn.getAttribute("data-preset")];
+          document.getElementById("presetDesc").textContent = p.desc;
+          document.getElementById("presetTags").innerHTML = p.tags.map(function (x) { return '<span class="tag">' + x + "</span>"; }).join("");
+        });
+      });
+
+      var trimmed = false;
+      document.getElementById("trimRamBtn").addEventListener("click", function () {
+        trimmed = !trimmed;
+        document.getElementById("ramStat").textContent = trimmed ? "6.9 GB / 16.0 GB (43% · Freed 4.5 GB)" : "11.4 GB / 16.0 GB (71%)";
+        document.getElementById("ramBar").style.width = trimmed ? "43%" : "71%";
+        this.textContent = trimmed ? "Reset Demo" : "Run Working-Set Trim";
+      });
+    })();
+  </script>
+</body>
+</html>
